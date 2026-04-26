@@ -1,0 +1,81 @@
+Code for Earthquake Analysis & Risk Estimation using Scilab -
+By Aditya Singh Kushwaha (202410101150190)
+
+Code -
+
+clc;
+clear;
+
+// -----------------------------
+// 1. INPUT DATA
+// -----------------------------
+// Example earthquake magnitudes (replace with real data if available)
+magnitude = [4.2 5.1 4.8 6.0 5.5 6.3 4.9 5.8 6.5 5.2 6.1 5.7];
+
+// Time (event number)
+t = 1:length(magnitude);
+
+// -----------------------------
+// 2. BASIC ANALYSIS
+// -----------------------------
+avg_mag = mean(magnitude);
+max_mag = max(magnitude);
+min_mag = min(magnitude);
+
+disp("Average Magnitude: " + string(avg_mag));
+disp("Maximum Magnitude: " + string(max_mag));
+disp("Minimum Magnitude: " + string(min_mag));
+
+// -----------------------------
+// 3. TREND ANALYSIS (Moving Average)
+// -----------------------------
+window = 3; // moving average window
+mov_avg = [];
+
+for i = 1:(length(magnitude)-window+1)
+    mov_avg(i) = mean(magnitude(i:i+window-1));
+end
+
+// -----------------------------
+// 4. LINEAR TREND (Regression)
+// -----------------------------
+p = polyfit(t, magnitude, 1); // linear fit
+trend_line = polyval(p, t);
+
+// -----------------------------
+// 5. PROBABILITY ESTIMATION
+// -----------------------------
+// Define threshold for strong earthquakes
+threshold = 6;
+
+// Count strong earthquakes
+strong_eq = magnitude(magnitude >= threshold);
+num_strong = length(strong_eq);
+
+// Probability calculation
+total_events = length(magnitude);
+probability = num_strong / total_events;
+
+disp("Number of Strong Earthquakes (>=6): " + string(num_strong));
+disp("Total Events: " + string(total_events));
+disp("Estimated Probability: " + string(probability));
+
+// -----------------------------
+// 6. GRAPH PLOTTING
+// -----------------------------
+clf();
+
+// Original data
+plot(t, magnitude, 'o-');
+xlabel("Event Number");
+ylabel("Magnitude");
+title("Earthquake Magnitude Analysis");
+
+// Add trend line
+plot(t, trend_line, 'r-');
+
+// Plot moving average (adjust x-axis)
+plot((window:length(magnitude)), mov_avg, 'g-');
+
+// Legend
+legend("Actual Data", "Trend Line", "Moving Average");
